@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codeflow-local"
+version = "0.0.0"
+description = "Repository-local development skills for Claude Code and Codex"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
+classifiers = ["Private :: Do Not Upload"]
+
+[project.scripts]
+codeflow = "codeflow.cli:main"
+
+[tool.setuptools.package-data]
+codeflow = ["payload.json"]

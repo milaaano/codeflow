@@ -1,0 +1,10 @@
+{
+  "name": "codeflow-local",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Repository-local development skills for Claude Code and Codex",
+  "license": "MIT",
+  "bin": { "codeflow": "./cli.mjs" },
+  "files": ["cli.mjs", "payload.json", "LICENSE", "NOTICE.md", "README.md"],
+  "engines": { "node": ">=20" }
+}
