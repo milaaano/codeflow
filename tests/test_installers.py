@@ -24,7 +24,9 @@ class PayloadTests(unittest.TestCase):
         for name in SKILLS:
             codex = f".agents/skills/{name}/"
             claude = f".claude/skills/{name}/"
-            self.assertIn("allow_implicit_invocation: false", files[codex + "agents/openai.yaml"])
+            metadata = files[codex + "agents/openai.yaml"]
+            self.assertIn(f'  display_name: "{name}"\n', metadata)
+            self.assertIn("allow_implicit_invocation: false", metadata)
             self.assertIn("disable-model-invocation: true", files[claude + "SKILL.md"])
             for folder, prefix in ((codex, "$"), (claude, "/")):
                 text = files[folder + "SKILL.md"]
@@ -57,22 +59,80 @@ class InstallerCases:
         self.assertFalse(self.target.exists())
         self.invoke()
         self.assertIn("same workflow/guide.md", self.invoke())
-        for name in ("workflow/project.md", "workflow/features/01.md", "app.py", "prototypes/ui.html"):
+        for name in ("workflow/project.md", "workflow/project-plan.md", "workflow/build-plan.md",
+                     "workflow/features/01.md", "app.py", "prototypes/ui.html"):
             path = self.target / name
             path.parent.mkdir(exist_ok=True, parents=True)
             path.write_text("user data")
         before = tree(self.target)
-        self.assertIn("preserve workflow/project.md", self.invoke())
+        output = self.invoke()
+        for name in ("project", "project-plan", "build-plan"):
+            self.assertIn(f"preserve workflow/{name}.md", output)
         self.assertEqual(tree(self.target), before)
 
-    def test_agent_selection_and_expansion(self):
+    def test_setup_in_empty_folder_preserves_deferred_git_preferences(self):
+        self.target.mkdir()
+        self.invoke()
+        self.assertFalse((self.target / ".git").exists())
+        project = self.target / "workflow/project.md"
+        settings = {
+            "Default branch": "trunk",
+            "Git setup": "deferred",
+            "Merge method": "preserve",
+            "AI commits": "single",
+            "Implementation owner": "step",
+            "Review timing": "every",
+            "Workflow visibility": "tracked",
+            "Coding tools": "both",
+        }
+        content = project.read_text()
+        for key, value in settings.items():
+            pending = f"- {key}: pending"
+            self.assertIn(pending, content.splitlines())
+            content = content.replace(pending, f"- {key}: {value}")
+        project.write_text(content)
+        self.assertIn("preserve workflow/project.md", self.invoke())
+        self.assertEqual(project.read_text(), content)
+        self.assertFalse((self.target / ".git").exists())
+
+    def test_install_with_one_existing_plan(self):
+        workflow = self.target / "workflow"
+        workflow.mkdir(parents=True)
+        project_plan = workflow / "project-plan.md"
+        original = b"# Our project\r\n\r\nRequirements in my own words.\r\n"
+        project_plan.write_bytes(original)
         self.invoke("--agent", "codex")
+        self.invoke("--agent", "both")
+        self.assertEqual(project_plan.read_bytes(), original)
+        self.assertEqual((workflow / "build-plan.md").read_bytes(),
+                         (ROOT / "templates/workflow/build-plan.md").read_bytes())
+
+    def test_local_workflow_keeps_shared_guidance_public(self):
+        self.invoke()
+        project = self.target / "workflow/project.md"
+        project.write_text(project.read_text().replace("Workflow visibility: pending",
+                                                       "Workflow visibility: local"))
+        guidance = self.target / "AGENTS.md"
+        guidance.write_text("# Basket\n\nRun tests with python3 -m unittest.\n")
+        before = tree(self.target)
+        self.assertIn("preserve AGENTS.md", self.invoke("--merge-instructions"))
+        self.assertEqual(tree(self.target), before)
+        guidance.unlink()
+        self.invoke()
+        self.assertNotIn("workflow/", guidance.read_text())
+
+    def test_agent_selection_and_expansion(self):
+        output = self.invoke("--agent", "codex")
+        self.assertIn("Codex: $onboard", output)
+        self.assertTrue((self.target / ".agents/skills/onboard/SKILL.md").is_file())
         self.assertFalse((self.target / ".claude").exists())
         self.assertFalse((self.target / "CLAUDE.md").exists())
         self.invoke("--agent", "both")
-        self.assertEqual(len(list(self.target.rglob("SKILL.md"))), 20)
+        self.assertEqual(len(list(self.target.rglob("SKILL.md"))), 2 * len(SKILLS))
         other = self.root / "other"
-        self.invoke("--agent", "claude", target=other)
+        output = self.invoke("--agent", "claude", target=other)
+        self.assertIn("Claude Code: /onboard", output)
+        self.assertTrue((other / ".claude/skills/onboard/SKILL.md").is_file())
         self.assertFalse((other / ".agents").exists())
         self.assertTrue((other / "AGENTS.md").exists())
         self.assertEqual((other / "CLAUDE.md").read_text(), "@AGENTS.md\n")

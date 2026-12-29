@@ -8,7 +8,8 @@ directory. Each skill source is its SKILL.md.
 
 | Codeflow | AI Blueprint sources | Adaptation |
 | --- | --- | --- |
-| intent | discovery, overview | Approval of a single project record and optional baseline |
+| onboard | onboard | Reviewed scaffold commit, review timing, visibility and agent setup |
+| intent | discovery, overview | Human-written project plan and reviewed technical build order |
 | design | feature, feature/reference/spec-check.md | Two design modes, developer proposal and review loop |
 | build | implement | Per-step ownership and one feature branch |
 | test | tests, tests/reference/unit.md, tests/reference/browser.md, check, check/reference/verify.md | Four scopes and criterion evidence |
@@ -19,7 +20,9 @@ directory. Each skill source is its SKILL.md.
 | prototype | prototype | Developer-directed mockups with UX-only feedback |
 | workflow-status | blueprint-status | Read-only roadmap and evidence reconciliation |
 
-The entry templates adapt the shared instruction pattern in upstream AGENTS.md.
+The planning templates adapt the structure of upstream `blueprint/project-plan.md`
+and `blueprint/build-plan.md`. The entry templates adapt the shared instruction
+pattern in upstream AGENTS.md.
 Codeflow uses its own records and installers. No upstream runtime is required.
 
 MIT License

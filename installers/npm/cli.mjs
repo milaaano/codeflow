@@ -21,6 +21,12 @@ function checkParents(file) {
   }
 }
 
+function keepsWorkflowLocal(root) {
+  const file = path.join(root, 'workflow/project.md');
+  checkParents(file);
+  return inspect(file) && fs.readFileSync(file, 'utf8').split(/\r?\n/).includes('- Workflow visibility: local');
+}
+
 function plan(root, files, agent, merge) {
   const actions = [];
   for (const [name, content] of Object.entries(files)) {
@@ -32,7 +38,11 @@ function plan(root, files, agent, merge) {
     const old = inspect(file) ? fs.readFileSync(file) : null;
     let data = Buffer.from(content);
     let action;
-    if (!old) action = 'create';
+    if (name === 'AGENTS.md' && keepsWorkflowLocal(root)) {
+      // Keep private workflow paths out of the shared project instructions.
+      action = old ? 'preserve' : 'create';
+      data = old ?? Buffer.from('# Project guidance\n');
+    } else if (!old) action = 'create';
     else if (old.equals(data)) action = 'same';
     else if (['AGENTS.md', 'CLAUDE.md'].includes(name)) {
       const current = new TextDecoder('utf-8', { fatal: true }).decode(old).replaceAll('\r\n', '\n');
@@ -47,7 +57,7 @@ function plan(root, files, agent, merge) {
         action = 'conflict';
         console.log(`Proposed addition to ${name}:\n${content}`);
       }
-    } else if (name === 'workflow/project.md') {
+    } else if (['workflow/project.md', 'workflow/project-plan.md', 'workflow/build-plan.md'].includes(name)) {
       action = 'preserve';
       data = old;
     } else action = 'conflict';
@@ -111,8 +121,9 @@ function install() {
     if (!inspect(file) || !fs.readFileSync(file).equals(data)) throw Error(`Verification failed: ${file}`);
   }
   console.log(`Verified Codeflow ${payload.version} in ${root}`);
-  if (agent !== 'claude') console.log('Codex: $intent (new) or $adopt (existing)');
-  if (agent !== 'codex') console.log('Claude Code: /intent (new) or /adopt (existing)');
+  if (agent !== 'claude') console.log('Codex: $onboard (new) or $adopt (existing)');
+  if (agent !== 'codex') console.log('Claude Code: /onboard (new) or /adopt (existing)');
+  console.log('Write workflow/project-plan.md, then use intent to review workflow/build-plan.md.');
   return 0;
 }
 

@@ -1,7 +1,8 @@
 # <id> — <title>
 
-Roadmap: [project](../project.md#roadmap)
-Next stage: Design
+Requirements: [project plan](../project-plan.md)
+Feature: [build plan](../build-plan.md#features)
+Next stage: design
 Branch: pending
 Base branch and starting commit: pending
 Scope and exclusions:
@@ -14,8 +15,8 @@ prototype versions, choices and reasons, resolved questions and remaining risks.
 
 ## Implementation
 
-| Step | Change and done condition | Owner (self/delegate) | Progress and handoff evidence |
-| --- | --- | --- | --- |
+| Step | Change and done condition | Owner (self/delegate) | Progress and handoff evidence | Review and optional checkpoint |
+| --- | --- | --- | --- | --- |
 
 ## Acceptance
 
@@ -46,5 +47,5 @@ Reviewed snapshot, paths, review checks, observations, blind spots and verdict:
 - [Project context updates](../project.md#durable-context-from-completed-features):
 - Closeout state: open
 
-Derive the work commit and landing from Git on every report. This record alone
-cannot prove integration.
+Verify the reviewed tip and landing in Git. When workflow files stay local,
+record the reviewed tree, work tip and landing IDs here as they become known.

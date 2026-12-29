@@ -1,15 +1,22 @@
-# Project
+# Project context
+
+Read the [project plan](project-plan.md) for the developer's requirements
+and the [build plan](build-plan.md) for feature order and progress.
 
 State: uninitialized
-Origin: Intent or Adopt
+Origin: intent or adopt
 Approval: pending
 
-## Intent
+## Workflow preferences
 
-- Users and problem:
-- Success measures:
-- Scope and non-goals:
-- Constraints and open questions:
+- Default branch: pending
+- Git setup: pending
+- Merge method: pending
+- AI commits: pending
+- Implementation owner: pending
+- Review timing: pending
+- Workflow visibility: pending
+- Coding tools: pending
 
 ## Existing capabilities
 
@@ -25,19 +32,9 @@ Approval: pending
 
 - Conventions and paths:
 - Environments, setup and test data:
-- Confirmed default branch:
-- Local feature branch and squash policy: pending confirmation
 
 | Purpose | Working directory and command | Prerequisites | Verified result or unknown |
 | --- | --- | --- | --- |
-
-## Roadmap
-
-Keep in priority order. Give each item a stable ID. Link active and complete
-items to their feature record. Existing items link to baseline evidence.
-
-| ID | Outcome | Dependencies | State | Record or evidence |
-| --- | --- | --- | --- | --- |
 
 ## Durable context from completed features
 

@@ -12,7 +12,7 @@ Invoke `{{prefix}}audit` explicitly. Follow `workflow/guide.md` and read
 
 Require current passing evidence for every required criterion in the active
 `workflow/features/<id>.md` and the correct branch. Verify the snapshot. If
-coverage or freshness is missing, send the feature back to Test.
+coverage or freshness is missing, send the feature back to `test`.
 
 Read the full change from the recorded base, staged and unstaged changes,
 untracked additions, tests, callers and affected dependencies. Trace real
@@ -30,7 +30,7 @@ proposed remedy and disposition. Critical or high impact and broken requirements
 block. Explain lesser impact. Keep unresolved IDs open across revisions. Recheck
 the original trigger, fix and regression coverage before marking resolved.
 
-Report highest impact first. Route material choices to Design, code repairs to
-Build and missing tests to Test. Specify what to repeat. Record explicit acceptance
+Report highest impact first. Route material choices to `design`, code repairs to
+`build` and missing tests to `test`. Specify what to repeat. Record explicit acceptance
 of any deferred nonblocking risk. Once blockers are resolved and coverage remains
-current, set next stage Complete and suggest `{{prefix}}complete`. No commits.
+current, set next stage `complete` and suggest `{{prefix}}complete`. No commits.

@@ -8,10 +8,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NPM = ROOT / "installers/npm"
 PYTHON = ROOT / "installers/python"
-SKILLS = "intent design build test audit complete adopt explore prototype workflow-status".split()
+SKILLS = "onboard intent design build test audit complete adopt explore prototype workflow-status".split()
 REFERENCES = {"unit", "integration", "end-to-end", "browser"}
 TEMPLATES = {
     "AGENTS.md", "CLAUDE.md", "workflow/project.md",
+    "workflow/project-plan.md", "workflow/build-plan.md",
     "workflow/guide.md", "workflow/templates/feature.md",
 }
 
@@ -39,7 +40,9 @@ def generate():
     for path in TEMPLATES - {"CLAUDE.md", "AGENTS.md"}:
         require(path in files["AGENTS.md"], f"Missing entry link: {path}")
     for path, headings in {
-        "workflow/project.md": ["Roadmap", "Architecture and decisions", "Engineering",
+        "workflow/project-plan.md": ["Problem", "Users", "First release"],
+        "workflow/build-plan.md": ["Features", "Tracking"],
+        "workflow/project.md": ["Workflow preferences", "Architecture and decisions", "Engineering",
                                 "Durable context from completed features"],
         "workflow/templates/feature.md": ["Approved design", "Implementation", "Acceptance",
                                           "Test evidence", "Audit", "Completion"],
@@ -77,7 +80,10 @@ def generate():
             if agent == ".claude":
                 header += "disable-model-invocation: true\n"
             else:
-                files[base + "agents/openai.yaml"] = "policy:\n  allow_implicit_invocation: false\n"
+                files[base + "agents/openai.yaml"] = (
+                    f'interface:\n  display_name: "{name}"\n'
+                    "policy:\n  allow_implicit_invocation: false\n"
+                )
             rendered = header + "---\n\n" + body.replace("{{prefix}}", prefix)
             require("{{" not in rendered, f"Unresolved token: {name}")
             files[base + "SKILL.md"] = rendered

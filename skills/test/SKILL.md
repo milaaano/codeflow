@@ -10,7 +10,7 @@ Invoke `{{prefix}}test [unit|integration|e2e|browser]` explicitly. Follow `workf
 
 ## Select checks
 
-Read the active `workflow/features/<id>.md`, approved criteria, Build handoff,
+Read the active `workflow/features/<id>.md`, approved criteria, `build` handoff,
 actual implementation and test conventions. Require the designated branch.
 Either authorship path qualifies, including a developer's finished self-step
 whose completion you can verify now. Resolve mismatches before testing.
@@ -40,6 +40,6 @@ criterion. Preserve previous attempts. Assign pass, fail or unverified. Skipped,
 missing, unavailable or stale evidence is unverified. A scoped pass cannot satisfy
 other required modes. Recompute overall coverage, including earlier current runs.
 
-A product failure returns to Build. Unclear requirements return to Design.
-Otherwise remain in Test until every required check passes on current work,
-then set next stage Audit and suggest `{{prefix}}audit`. No commits.
+A product failure returns to `build`. Unclear requirements return to `design`.
+Otherwise remain in `test` until every required check passes on current work,
+then set next stage `audit` and suggest `{{prefix}}audit`. No commits.

@@ -25,6 +25,12 @@ def check_parents(path):
         inspect(parent, directory=True)
 
 
+def keeps_workflow_local(root):
+    path = root / "workflow/project.md"
+    check_parents(path)
+    return inspect(path) and b"- Workflow visibility: local" in path.read_bytes().splitlines()
+
+
 def plan(root, payload, agent, merge):
     for name, content in payload["files"].items():
         if agent == "codex" and (name.startswith(".claude/") or name == "CLAUDE.md"):
@@ -37,7 +43,13 @@ def plan(root, payload, agent, merge):
         check_parents(path)
         old = path.read_bytes() if inspect(path) else None
         new = content.encode()
-        if old is None:
+        if name == "AGENTS.md" and keeps_workflow_local(root):
+            # Keep private workflow paths out of the shared project instructions.
+            if old is None:
+                action, new = "create", b"# Project guidance\n"
+            else:
+                action, new = "preserve", old
+        elif old is None:
             action = "create"
         elif old == new:
             action = "same"
@@ -52,7 +64,7 @@ def plan(root, payload, agent, merge):
             else:
                 action = "conflict"
                 print(f"Proposed addition to {name}:\n{content}")
-        elif name == "workflow/project.md":
+        elif name in ("workflow/project.md", "workflow/project-plan.md", "workflow/build-plan.md"):
             action, new = "preserve", old
         else:
             action = "conflict"
@@ -98,9 +110,10 @@ def install(args):
             raise ValueError(f"Verification failed: {path}")
     print(f"Verified Codeflow {payload['version']} in {root}")
     if args.agent != "claude":
-        print("Codex: $intent (new) or $adopt (existing)")
+        print("Codex: $onboard (new) or $adopt (existing)")
     if args.agent != "codex":
-        print("Claude Code: /intent (new) or /adopt (existing)")
+        print("Claude Code: /onboard (new) or /adopt (existing)")
+    print("Write workflow/project-plan.md, then use intent to review workflow/build-plan.md.")
     return 0
 
 

@@ -1,9 +1,9 @@
 # Codeflow
 
-A repository-local development workflow for Codex and Claude Code. You propose
-the design, discuss its weaknesses and alternatives, then choose who writes
-each step. The approved spec, tests, reviews and handoff live in Markdown in
-your repository. A new session can pick up from the same files.
+A repository-local development workflow for Codex and Claude Code. Write a
+project plan in your own words, review a technical checklist in implementation
+order, then choose who writes each feature or step. A new session can resume
+from the same Markdown records.
 
 ## Install from a local archive
 
@@ -31,13 +31,12 @@ install. These are provisional baselines. From the **Codeflow source root**:
 ```sh
 python3 scripts/build_payload.py
 target="$(mktemp -d)"
-git init -b main "$target"
 node installers/npm/cli.mjs init "$target" --dry-run
 node installers/npm/cli.mjs init "$target"
 echo "$target"
 ```
 
-For an existing project set `target` to its root instead and skip `git init`.
+For an existing project set `target` to its root instead.
 The equivalent Python command after generation is:
 
 ```sh
@@ -45,10 +44,67 @@ PYTHONPATH=installers/python/src python3 -m codeflow.cli init "$target"
 ```
 
 Open the target as a trusted project in your chosen agent. Start a fresh session
-and explicitly invoke `$intent` in Codex or `/intent` in Claude Code. For an
-existing application use `$adopt` or `/adopt`. The installer only copies files.
+and invoke `$onboard` in Codex or `/onboard` in Claude Code for a fresh scaffold
+or empty folder. For an established application use `adopt`. The installer only copies files.
 It never runs model requests, commits, or changes Git settings. Once installed,
 the workflow needs no Codeflow process or registry connection.
+
+## From a project idea to the first feature
+
+1. Run `onboard` in the project folder. Review the path, choose your working
+   rules and approve the proposed setup edits. You can plan before initializing Git.
+2. Write **`workflow/project-plan.md`** yourself. Describe the problem, who
+   has it and what the first release should do. Use the prompts or your own
+   format. Codeflow reads this file and asks about gaps in chat.
+3. Run `$intent` or `/intent`. Review the proposed **`workflow/build-plan.md`**
+   or start it with your own bullets. Approve a technical checklist with stable
+   IDs and prerequisites in implementation order. For example, a short link
+   service might start with these features.
+
+   ```md
+   - [ ] 01-create-link — Validate a URL, save it and return a short code.
+   - [ ] 02-redirect — Look up a code and redirect the visitor. Depends on 01-create-link.
+   ```
+
+4. Use `design project` for shared decisions when needed. Run `design feature`
+   to select the next ready item or supply an ID. Approved design marks the
+   item active and links its spec. `complete` checks it off. Use `workflow-status`
+   to see progress and whether completed changes have landed.
+
+`workflow/project.md` stores settings, engineering findings and decisions.
+The build plan keeps the feature order. Details of each implementation step,
+test and review live in `workflow/features/<id>.md`.
+
+### What onboarding asks
+
+Codeflow asks one question at a time. It reuses saved answers on repeat runs.
+Every feature gets a new branch from your chosen default.
+
+| Question | Choices |
+| --- | --- |
+| Initialize Git here? | Only outside Git. Initialize now or defer until before the first build. |
+| Default branch | `main` or a custom name |
+| How should features merge? | Squash into one commit or preserve individual commits by fast-forward |
+| How should AI group commits? | Offer checkpoints after each step or wait for one final commit |
+| Who writes the code by default? | You, AI, decide per feature or decide per step |
+| When do you review? | After each step or once per feature |
+| Where do workflow files live? | Shared through Git or local with ignore rules |
+| Which tools do you use? | Codex, Claude Code or both, if still unknown |
+
+If you approve Git initialization, Codeflow creates the repository after you
+choose a branch. The final preview lists Git actions already taken and shows
+the proposed file edits. Cancelling at this point leaves the repository and
+any separately approved scaffold commit in place. An empty folder containing
+only Codeflow files skips the scaffold commit offer.
+
+You can override ownership at `build`. Even if you usually write all the code,
+`onboard` asks how AI should group commits for a delegated feature. In per-step
+or mixed work the agent asks after each step it implements. You handle your
+own step commits. Each checkpoint needs separate approval.
+
+For example, choose one review per feature, AI checkpoints and squash. You can
+save individual steps on the feature branch, review the full diff once and
+land one commit on the default branch.
 
 ## Installer behavior
 
@@ -66,7 +122,7 @@ The workflow license, attribution and version are included under `workflow/`.
   code even in preview. Review the proposed additions and use
   `--merge-instructions` to authorize appending them to existing entry files.
   Existing guidance is retained. An already included block is skipped.
-- Repeating init skips identical assets and preserves a changed project record.
+- Repeating init skips identical assets and preserves both plans and project context.
   Feature history, prototypes and unrelated files stay untouched. For other
   managed differences, init stops before writing. Install into a separate empty
   directory, compare the reported paths and reconcile them manually.
@@ -79,8 +135,9 @@ The workflow license, attribution and version are included under `workflow/`.
 
 | Codex | Claude Code | Hand-off |
 | --- | --- | --- |
-| `$intent` | `/intent` | Agree on a new project's purpose, scope and ordered roadmap. |
-| `$adopt` | `/adopt` | Inventory existing behavior and gaps, then agree on a roadmap. |
+| `$onboard` | `/onboard` | Choose setup preferences and review the scaffold and instructions. |
+| `$intent` | `/intent` | Turn your project plan into a reviewed build plan. |
+| `$adopt` | `/adopt` | Inventory shipped behavior and review the remaining build plan. |
 | `$design project` | `/design project` | Record shared architectural contracts and reasons. |
 | `$design feature 01-search` | `/design feature 01-search` | Approve one spec, branch, steps and acceptance criteria. |
 | `$build` | `/build` | Choose self or delegate per feature or step and implement on its branch. |
@@ -91,26 +148,35 @@ The workflow license, attribution and version are included under `workflow/`.
 | `$prototype` | `/prototype` | Create disposable mockups under `prototypes/` from your direction. |
 | `$workflow-status` | `/workflow-status` | Read progress, Git state, missing evidence and the next action. |
 
-Design has two modes within one skill. Invoke each stage separately.
+`design` has two modes within one skill. Invoke each stage separately.
 There is one active feature per checkout.
 
 ```text
-Intent or Adopt → Project Design when needed
-                         ↓
-Feature Design → Build → Test → Audit → Complete
-                  ↑       │       │
-                  └───────┴───────┘ fixes, then retest and re-review
+onboard → write project plan → intent → review build plan
+                                             ↓
+design project (when needed) ←────────── approval
+  ↓
+design feature → build → test → audit → complete
+                 ↑       │      │
+                 └───────┴──────┘ fixes, then retest and re-review
 ```
+
+On a fresh scaffold with no commits, `onboard` offers a local first commit
+of reviewed application files. You can decline and still review the setup diff.
+It records the stack, conventions and available commands in the Engineering
+section of `workflow/project.md` and updates agent guidance after approval.
+It can replace a verified, unchanged copy of Codeflow's README with a short
+project introduction. Setup edits stay uncommitted for review before `intent`.
 
 For example, propose how retries should behave in `$design feature 02-retry`.
 After approving the spec, invoke `$build` and choose **self** for storage and
-**delegate** for the handler. Build hands you the storage step and waits.
-Resume Build after your edits. Both paths use the same
-`workflow/features/02-retry.md`. An important new contract reopens Design.
+**delegate** for the handler. `build` hands you the storage step and waits.
+Resume `build` after your edits. Both paths use the same
+`workflow/features/02-retry.md`. An important new contract reopens `design`.
 
 ### Testing and evidence
 
-Unscoped Test selects applicable modes. Add `unit`, `integration`, `e2e` or
+Unscoped `test` selects applicable modes. Add `unit`, `integration`, `e2e` or
 `browser` to target one, for example `/test integration`. Unit and integration
 checks exercise boundaries at different levels. E2E writes a repeatable
 journey using the project's harness. Browser requires direct interaction with
@@ -121,13 +187,18 @@ revision. Recheck affected evidence after changes.
 
 ### Git and recovery
 
-Confirm the proposed Git defaults in your project. Review an optional initial
-baseline. Build creates or resumes the exact agreed branch. Routine checkpoint
-commits are off. Complete checks the evidence, asks to commit the reviewed
-feature and separately asks to squash it onto the local default branch. Cleanup
-and push need independent approval. Until the landing is verified, Status
-reports it as pending. Invoke Complete again after an interruption to reconcile
-history and resume. A changed base or unexpected staged edits require review.
+Planning and design can continue with Git deferred. Before starting a feature,
+`build` verifies the repository, default branch and starting commit. If needed,
+it asks permission to initialize Git and separately offers a reviewed baseline.
+It creates a fresh feature branch or resumes the one recorded for that feature.
+
+`complete` reviews the whole feature, asks to commit any remaining work and
+requests separate approval to merge locally. Squash creates one new commit
+on the default branch. Preserve advances it to the reviewed feature tip with
+`git merge --ff-only`, keeping each checkpoint. If the base has moved, pause
+for reconciliation and fresh review. Cleanup and push require separate approval.
+Use `workflow-status` to check integration and `complete` to resume after an
+interruption.
 
 These gates are instructions for an agent. They provide no Git hooks, CI
 enforcement or guarantee of model compliance. Inspect proposed actions and

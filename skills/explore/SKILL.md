@@ -21,4 +21,4 @@ another stage.
 Give a concise judgment grounded in paths or observations. Separate assumptions
 from evidence. Explain a material trade-off, failure case or alternative and
 what would change your conclusion. Ask for the developer's view. Stop with a
-discussion, even if the idea is accepted. Leave planning to explicit Design.
+discussion, even if the idea is accepted. Leave planning to explicit `design`.
