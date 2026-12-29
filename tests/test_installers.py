@@ -19,6 +19,20 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual((NPM / "payload.json").read_bytes(), payload)
         self.assertEqual((PYTHON / "src/codeflow/payload.json").read_bytes(), payload)
 
+    def test_planning_commands_and_worksheet_links(self):
+        files = json.loads(generate())["files"]
+        for adapter, prefix in ((".agents", "$"), (".claude", "/")):
+            for invocation in ("intent", "design project", "plan build", "feature <id>"):
+                skill = invocation.split()[0]
+                body = files[f"{adapter}/skills/{skill}/SKILL.md"]
+                self.assertIn(f"Invoke `{prefix}{invocation}`", body)
+            for skill in SKILLS:
+                self.assertNotIn(f"{prefix}design feature", files[f"{adapter}/skills/{skill}/SKILL.md"])
+        status = files["workflow/project.md"]
+        for name in ("project-plan", "architecture", "build-plan"):
+            self.assertIn(f"]({name}.md) | — | Draft |", status)
+        self.assertIn("](history.md)", status)
+
     def test_explicit_invocation_and_references(self):
         files = json.loads(generate())["files"]
         for name in SKILLS:
@@ -60,15 +74,36 @@ class InstallerCases:
         self.invoke()
         self.assertIn("same workflow/guide.md", self.invoke())
         for name in ("workflow/project.md", "workflow/project-plan.md", "workflow/build-plan.md",
+                     "workflow/architecture.md", "workflow/history.md", "workflow/history/architecture-v1.md",
                      "workflow/features/01.md", "app.py", "prototypes/ui.html"):
             path = self.target / name
             path.parent.mkdir(exist_ok=True, parents=True)
             path.write_text("user data")
         before = tree(self.target)
         output = self.invoke()
-        for name in ("project", "project-plan", "build-plan"):
+        for name in ("project", "project-plan", "architecture", "build-plan", "history"):
             self.assertIn(f"preserve workflow/{name}.md", output)
         self.assertEqual(tree(self.target), before)
+
+    def test_add_planning_files_to_legacy_project(self):
+        workflow = self.target / "workflow"
+        (workflow / "features").mkdir(parents=True)
+        (workflow / "project.md").write_text(
+            "Approval: approved\n## Architecture and decisions\nA-01 Use SQLite.\n"
+        )
+        (workflow / "build-plan.md").write_text("- [ ] active [01-cart](features/01-cart.md)\n")
+        (workflow / "features/01-cart.md").write_text("Next stage: build\nAC-01 approved\n")
+        before = tree(self.target)
+        preview = self.invoke("--dry-run")
+        self.assertEqual(tree(self.target), before)
+        for name in ("architecture", "history"):
+            self.assertIn(f"create workflow/{name}.md", preview)
+        self.assertIn("design project, plan build, then feature <id>", self.invoke())
+        for path, original in before.items():
+            self.assertEqual((self.target / path).read_bytes(), original)
+        self.assertNotIn("A-01", (workflow / "architecture.md").read_text())
+        self.assertNotRegex((workflow / "history.md").read_text(), r"(?m)^## H-")
+        self.assertIn("A-01", (workflow / "project.md").read_text())
 
     def test_setup_in_empty_folder_preserves_deferred_git_preferences(self):
         self.target.mkdir()

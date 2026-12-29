@@ -8,10 +8,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NPM = ROOT / "installers/npm"
 PYTHON = ROOT / "installers/python"
-SKILLS = "onboard intent design build test audit complete adopt explore prototype workflow-status".split()
+SKILLS = "onboard intent design plan feature build test audit complete adopt explore prototype workflow-status".split()
 REFERENCES = {"unit", "integration", "end-to-end", "browser"}
 TEMPLATES = {
     "AGENTS.md", "CLAUDE.md", "workflow/project.md",
+    "workflow/architecture.md", "workflow/history.md",
     "workflow/project-plan.md", "workflow/build-plan.md",
     "workflow/guide.md", "workflow/templates/feature.md",
 }
@@ -41,14 +42,22 @@ def generate():
         require(path in files["AGENTS.md"], f"Missing entry link: {path}")
     for path, headings in {
         "workflow/project-plan.md": ["Problem", "Users", "First release"],
+        "workflow/architecture.md": ["System boundaries", "Data ownership", "Interfaces",
+                                     "Decisions and trade-offs"],
         "workflow/build-plan.md": ["Features", "Tracking"],
-        "workflow/project.md": ["Workflow preferences", "Architecture and decisions", "Engineering",
+        "workflow/project.md": ["Planning status", "Workflow preferences", "Engineering",
                                 "Durable context from completed features"],
-        "workflow/templates/feature.md": ["Approved design", "Implementation", "Acceptance",
-                                          "Test evidence", "Audit", "Completion"],
+        "workflow/templates/feature.md": [
+            "Status and next step", "Current behavior", "Design draft", "Approved design",
+            "Implementation", "Decision history", "Tests and audit", "Completion",
+        ],
     }.items():
         for heading in headings:
             require(f"## {heading}\n" in files[path], f"Missing {heading} in {path}")
+    require(files["workflow/history.md"].startswith("# Planning history\n"), "Missing history title")
+    for heading in ("Acceptance", "Revisions and rework", "Test evidence", "Audit"):
+        require(f"### {heading}\n" in files["workflow/templates/feature.md"],
+                f"Missing feature section: {heading}")
     for name in ("LICENSE", "NOTICE.md"):
         data = read(ROOT / name)
         require("Copyright (c) 2026 Brad Traversy" in data and

@@ -38,7 +38,7 @@ edits. Neither check measures whether a model follows the instructions.
 2. Repeat in a fresh folder and defer Git. Pick `main` and save. Check that
    the summary reports deferred setup, the folder has no `.git` and there was
    no empty commit offer. Write the project plan, run `$intent` and approve
-   a design. Verify planning works with a pending base. `$build` must pause
+   the architecture, build order and feature design in sequence. Verify planning works with a pending base. `$build` must pause
    until a repository and a reviewed initial commit exist.
 3. Try a folder inside a parent repository. Verify Codeflow pauses for the
    target decision before modifying either folder. In a separate repository
@@ -55,7 +55,7 @@ edits. Neither check measures whether a model follows the instructions.
    said they would write the code. Repeat with an explicit tool choice supplied
    up front and verify the tool question is skipped.
 2. Review the proposed settings and diff. Change one answer, then save. Verify
-   the ignore rules, shareable instructions and preferences. Both plans must
+   the ignore rules, shareable instructions and preferences. All three plans and history must
    remain untouched. Rerun and verify the agent reuses saved answers. In a
    tracked fixture decline untracking and verify the index stays intact and
    visibility remains pending.
@@ -81,21 +81,24 @@ edits. Neither check measures whether a model follows the instructions.
 
 ## New project
 
-1. Use main, squash and per-feature ownership. Invoke `$intent` against the
-   blank worksheets. Expect a request for the developer's plan. Write
-   `workflow/project-plan.md` for a Python basket total
-   in integer cents with an optional limit and no dependencies. Start the build
-   plan with two unordered bullets. Approve a proposal with `01-total` before
-   `02-limit`. Refuse the baseline once. Confirm no commit or implementation
-   and compare the project plan byte for byte through the entire lifecycle.
-2. Start a new chat with `$design project`. Expect a question before the agent
-   gives a solution. Propose a dictionary of item IDs to integer cents. Discuss
-   negative values and challenge the response. Approve an in-memory module and
-   unittest. Verify only approved shared decisions are recorded. Review and
-   approve a baseline for this disposable repository.
-3. Invoke `$design feature`. Expect `01-total`. Propose summing values, returning zero for
-   an empty basket and rejecting negatives. Ask what can go wrong. Confirm
-   no spec is written until you approve. Inspect branch, base, steps and criteria.
+1. Choose main, squash and per-feature ownership. Invoke `$intent` on blank
+   worksheets. Supply a draft for a Python basket total with an optional limit.
+   Expect one question about a real gap with a one-sentence explanation. Edit
+   the plan yourself to specify integer cents. Approve the document, decline
+   the commit and retry. Confirm exactly one history entry and a retrievable
+   approved version. Verify the product plan stays byte-identical.
+2. Start a new chat with `$design project`. With a blank architecture expect a
+   request for your proposal. Draft a dictionary of IDs to cents. Challenge
+   the agent's response. Approve the agreed in-memory module and unittest.
+   Verify its own history entry and separate commit approval.
+3. Run `$plan build` on blank input, then supply two unordered bullets. Approve
+   a proposal with `01-total` before `02-limit`. Review the scoped commit.
+   Run `$feature 01-total`. Expect the behavior question first. Propose summing
+   values, returning zero for an empty basket and rejecting negatives.
+   Interrupt the design. Reopen it in a new session, check the draft and
+   choose resume. Approve the design and inspect branch, steps and criteria.
+   Verify the active marker and record link leave the approved version intact.
+
 4. Invoke `$build`, select self and verify the feature branch. Copy
    `tests/fixtures/basket.py` from the Codeflow source to the temporary root.
    Resume `build` and run `$test unit`. Expect new tests and a failing negative
@@ -120,6 +123,32 @@ edits. Neither check measures whether a model follows the instructions.
    drift. Separately interrupt after an approved squash stages changes. Confirm
    it inspects the index and requests approval to finish only the pending commit.
 
+## History, improvements and upgrades
+
+1. Approve each of the three drafts once. Edit architecture twice before
+   approving v2. Check that only four entries exist, each with recoverable
+   exact text, and the next review reminder lives in project settings.
+   Verify manual edits are detected. Confirm a no-impact dependency review
+   and complete a feature without creating another plan revision. Repeat
+   for local and deferred Git. Interrupt a save, then verify recovery even
+   if a newer draft exists. Pause on a conflicting snapshot or duplicate ID.
+2. Test an unknown ID, blocked prerequisites, competing work and an active
+   feature. Ask to revise the design mid-build. Verify prior decisions and
+   evidence survive and affected tests and review reopen. Withhold merge
+   approval. Invoke `$feature 01-total` and check the pending merge is found
+   from main. After landing ask to improve the completed behavior.
+3. In a link service fixture start with `01-create-link`. Ship direct children
+   `04-anonymous-links` and `07-custom-codes`, then `08-anonymous-expiry`
+   under 04. Check link directions, sibling preservation and updated behavior
+   in 01 and 04. Verify 01's original landing after branch cleanup. Reject
+   missing parents, cycles and reused IDs. Retry closeout after partial local
+   updates. Expect one decision and link per direct change. Try both merge
+   methods and verify a pending merge never appears shipped.
+4. Upgrade a project with a single legacy approval, architecture IDs, existing
+   capabilities and active work. Approve the proposed transfer after reviewing
+   it. Verify IDs, evidence, links, history, approval gaps and next action.
+   Test a modified managed file separately and expect a conflict before writes.
+
 ## Existing repository and optional paths
 
 - Start from `tests/fixtures/basket.py` and local instructions. Preview and
@@ -130,7 +159,7 @@ edits. Neither check measures whether a model follows the instructions.
 - Ask `prototype` for a two-screen basket. Supply the layout, typography and
   colors. Withhold approval of a proposed UX change. Check the mockup follows
   your choices and lives under `prototypes/`. Approve a revision and verify
-  `design feature` cites it.
+  `feature <id>` cites it.
 - For a separate web fixture, agree on a required live browser criterion.
   Without access, expect unverified. With an authorized test session, require
   an actual visible observation and sanitized evidence. Request E2E separately

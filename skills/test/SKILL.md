@@ -40,6 +40,9 @@ criterion. Preserve previous attempts. Assign pass, fail or unverified. Skipped,
 missing, unavailable or stale evidence is unverified. A scoped pass cannot satisfy
 other required modes. Recompute overall coverage, including earlier current runs.
 
-A product failure returns to `build`. Unclear requirements return to `design`.
+Update Tests and audit and Status and next step with completed checks and
+remaining gaps. A product failure returns to `build`. For design questions
+record the interrupted ID and affected checks, then suggest
+`{{prefix}}feature <id>` or `{{prefix}}design project` for shared contracts.
 Otherwise remain in `test` until every required check passes on current work,
 then set next stage `audit` and suggest `{{prefix}}audit`. No commits.

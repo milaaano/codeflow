@@ -57,7 +57,8 @@ function plan(root, files, agent, merge) {
         action = 'conflict';
         console.log(`Proposed addition to ${name}:\n${content}`);
       }
-    } else if (['workflow/project.md', 'workflow/project-plan.md', 'workflow/build-plan.md'].includes(name)) {
+    } else if (['workflow/project.md', 'workflow/project-plan.md', 'workflow/architecture.md',
+                'workflow/build-plan.md', 'workflow/history.md'].includes(name)) {
       action = 'preserve';
       data = old;
     } else action = 'conflict';
@@ -123,7 +124,7 @@ function install() {
   console.log(`Verified Codeflow ${payload.version} in ${root}`);
   if (agent !== 'claude') console.log('Codex: $onboard (new) or $adopt (existing)');
   if (agent !== 'codex') console.log('Claude Code: /onboard (new) or /adopt (existing)');
-  console.log('Write workflow/project-plan.md, then use intent to review workflow/build-plan.md.');
+  console.log('Draft each plan before review. Run intent, design project, plan build, then feature <id>.');
   return 0;
 }
 

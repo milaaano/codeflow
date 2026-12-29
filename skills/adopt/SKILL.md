@@ -6,8 +6,8 @@ description: Survey a working repository and agree on an evidence-backed baselin
 # adopt
 
 Invoke `{{prefix}}adopt` explicitly. Follow `workflow/guide.md` and read
-`workflow/project.md`, the developer's `workflow/project-plan.md` and
-`workflow/build-plan.md` first.
+`workflow/project.md`, the developer's `workflow/project-plan.md` and the existing
+`workflow/architecture.md` and `workflow/build-plan.md` drafts.
 
 ## Survey without changing files
 
@@ -16,7 +16,7 @@ entry points, interfaces, data model, CI and representative tests. Trace actual
 behavior through relevant paths. Identify build, test and lint commands from
 the repository. Distinguish observed results, code-based inferences and unverified
 historical claims. Do not run mutating setup or touch secrets. If the project
-is empty, suggest `{{prefix}}intent`.
+is empty, suggest `{{prefix}}onboard` and stop.
 
 ## Discuss and record
 
@@ -24,12 +24,15 @@ Show concise capabilities with file references, conventions, gaps and risks.
 Ask for the developer's account of users, intent, constraints and future
 priorities. Reuse their written requirements. For missing product direction,
 ask the developer to fill in their project plan. Never write it for them.
-Resolve mismatches and propose a technical checklist in implementation order.
+Resolve mismatches. Reuse the setup questions and visibility checks from
+`onboard` for missing settings. Show a baseline diff and obtain explicit
+approval before saving observed capabilities with evidence links, origin
+`adopt`, engineering checks and settings in `workflow/project.md`. Preserve
+custom guidance, working code and in-progress records. Verify against the
+survey. Follow the guide's reviewed migration for older projects.
 
-After explicit review and approval, update `workflow/build-plan.md` using the
-guide's format. Link checked `existing` capabilities to baseline evidence.
-Give future items stable IDs and dependencies. Record observed behavior,
-architecture, checks, prerequisites, uncertainties and approval in
-`workflow/project.md`. Preserve local instructions, established history and code.
-Verify the record against the survey. Confirm Git defaults and offer a scoped
-baseline per the guide. Suggest `{{prefix}}design project` or `design feature`.
+Keep the capability inventory separate from planning approval. Retain shipped
+IDs and evidence for `{{prefix}}plan build`. Suggest only the first missing
+or affected stage in order, `{{prefix}}intent`, `{{prefix}}design project`,
+`{{prefix}}plan build`. Ask for the developer's draft where missing. If all
+three are current suggest `{{prefix}}workflow-status`. Stop.

@@ -64,7 +64,8 @@ def plan(root, payload, agent, merge):
             else:
                 action = "conflict"
                 print(f"Proposed addition to {name}:\n{content}")
-        elif name in ("workflow/project.md", "workflow/project-plan.md", "workflow/build-plan.md"):
+        elif name in ("workflow/project.md", "workflow/project-plan.md", "workflow/architecture.md",
+                      "workflow/build-plan.md", "workflow/history.md"):
             action, new = "preserve", old
         else:
             action = "conflict"
@@ -113,7 +114,7 @@ def install(args):
         print("Codex: $onboard (new) or $adopt (existing)")
     if args.agent != "codex":
         print("Claude Code: /onboard (new) or /adopt (existing)")
-    print("Write workflow/project-plan.md, then use intent to review workflow/build-plan.md.")
+    print("Draft each plan before review. Run intent, design project, plan build, then feature <id>.")
     return 0
 
 

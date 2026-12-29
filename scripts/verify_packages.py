@@ -61,18 +61,19 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp).resolve()
         run("npm", "pack", "--dry-run", "--offline", cwd=NPM)
-        npm_name = json.loads(run("npm", "pack", "--json", "--offline",
-                                  "--pack-destination", work, cwd=NPM))[0]["filename"]
+        run("npm", "pack", "--offline", "--pack-destination", work, cwd=NPM)
+        npm_archive, = work.glob("*.tgz")
+
         run(sys.executable, "-m", "build", "--no-isolation", "--outdir", work, cwd=PYTHON)
         wheel, = work.glob("*.whl")
         source, = work.glob("*.tar.gz")
         run(sys.executable, "-m", "twine", "check", "--strict", wheel, source)
-        artifacts = [work / npm_name, wheel, source]
+        artifacts = [npm_archive, wheel, source]
         for artifact in artifacts:
             inspect_archive(artifact, payload)
             print("Checked", artifact.name, flush=True)
         run("npm", "install", "--prefix", work / "npm", "--offline", "--ignore-scripts",
-            "--no-audit", "--no-fund", work / npm_name, cwd=work)
+            "--no-audit", "--no-fund", npm_archive, cwd=work)
         env = work / "venv"
         venv.create(env, with_pip=True)
         run(env / "bin/python", "-I", "-m", "pip", "install", "--no-index", "--no-deps", wheel,

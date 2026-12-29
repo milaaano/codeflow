@@ -9,12 +9,14 @@ directory. Each skill source is its SKILL.md.
 | Codeflow | AI Blueprint sources | Adaptation |
 | --- | --- | --- |
 | onboard | onboard | Reviewed scaffold commit, review timing, visibility and agent setup |
-| intent | discovery, overview | Human-written project plan and reviewed technical build order |
-| design | feature, feature/reference/spec-check.md | Two design modes, developer proposal and review loop |
+| intent | discovery, overview | Developer-written product plan and scope review |
+| design | feature, feature/reference/spec-check.md | Developer-led architecture review |
+| plan | overview | Review of draft implementation order and dependencies |
+| feature | feature, feature/reference/spec-check.md | Status, design revisions and direct improvement links |
 | build | implement | Per-step ownership and one feature branch |
 | test | tests, tests/reference/unit.md, tests/reference/browser.md, check, check/reference/verify.md | Four scopes and criterion evidence |
 | audit | audit | Findings and retest links in the feature |
-| complete | complete, complete/reference/completion-recovery.md | Recoverable local squash with separate approvals |
+| complete | complete, complete/reference/completion-recovery.md | Recoverable squash or fast-forward and improvement history |
 | adopt | adopt | Approved existing capability inventory |
 | explore | explore | Read-only discussion |
 | prototype | prototype | Developer-directed mockups with UX-only feedback |

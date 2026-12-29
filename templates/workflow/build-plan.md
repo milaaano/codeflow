@@ -1,19 +1,20 @@
 # Build plan
 
-List one testable feature per line in implementation order. Put prerequisites
-first. Start with plain bullets or ask `intent` to draft them from the
-[project plan](project-plan.md). Review the order and dependencies before work.
+Draft your own list in the order you would build it. Plain bullets are fine.
+Use the [project plan](project-plan.md) and [architecture](architecture.md).
+Run `$plan build` or `/plan build` to discuss dependencies and order.
 
 ## Features
 
-<!-- Example only. Replace with the project's own features.
-- [ ] 01-create-link — Store a validated URL and return a unique short code.
-- [ ] 02-redirect — Resolve the code and redirect visitors. Depends on 01-create-link.
+<!-- Example only. Replace with your own list.
+- [ ] 01-create-link — Store a URL and return a unique code.
+- [ ] 02-redirect — Resolve a code. Depends on 01-create-link.
+- [ ] 03-custom-codes — Choose a code. Improves 01-create-link.
 -->
 
 ## Tracking
 
-Keep each ID stable when priorities change. An unchecked item is planned.
-Mark the current item `active` and link its feature record during design.
-Check it at completion. Mark already shipped items `existing` with evidence.
-Keep detailed steps, tests and reviews in the linked feature record.
+Keep IDs stable when reordering. List dependencies separately from the direct
+feature each improvement changes. Mark one unchecked item `active` and link
+its record when design starts. Check it on completion. Verify landing in Git.
+Mark shipped items from adoption `existing` and link their evidence.

@@ -15,11 +15,11 @@ target is a worktree root, a subfolder of another repository or outside Git.
 If inside a parent repository, show both paths and pause for the intended root.
 If Git reports an unexpected error or unreadable repository, pause before
 initializing anything. In a repository, inspect the branch, HEAD and status.
-Check for existing work in
-`workflow/project-plan.md` and `workflow/build-plan.md` by comparing against
-the installed templates when possible. Inspect only enough to identify prior
-work. Preserve both plans.
-If already approved, suggest `{{prefix}}workflow-status` and stop.
+Check `workflow/project-plan.md`, `workflow/architecture.md`,
+`workflow/build-plan.md` and `workflow/history.md` only enough to distinguish
+templates from prior work. Preserve all drafts and records. If planning
+approvals or an active feature exist, suggest `{{prefix}}workflow-status`
+and stop.
 
 Distinguish starter examples from shipped behavior. Ask if unclear. For an
 established app, suggest `{{prefix}}adopt` and stop. Ignore Codeflow's own files
@@ -185,6 +185,5 @@ Leave setup edits uncommitted.
 
 Report the commit outcome, stack, commands, testing and CI gaps, saved choices,
 agent setup, changed files and unresolved issues. Point the developer to
-`workflow/project-plan.md` to write in their own words. They can supply a
-technical checklist in `workflow/build-plan.md` or ask `{{prefix}}intent` to
-draft it from their plan. End with `{{prefix}}intent` and wait for invocation.
+`workflow/project-plan.md` to write in their own words. Suggest
+`{{prefix}}intent` to review product scope and wait for invocation.

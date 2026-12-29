@@ -14,22 +14,54 @@ Apply the guide's recovery and landing proof before requiring an active record.
 Identify the exact feature, including a closed record on a pending branch.
 Use the merge method recorded at closeout for recovery. For a new closeout,
 read Merge method from Workflow preferences and resolve any pending choice.
-Report any verified landing without repeating it. Resume at the first unfinished
+For a verified landing reconcile any outstanding local behavior updates
+below and stop without repeating Git operations. Resume at the first unfinished
 operation. A previous invocation grants no new Git approval.
 
 ## Verify and prepare
 
-Check approved spec, implementation steps, acceptance matrix, current test and
-audit snapshots, verdict, finding dispositions, branch, base and working state.
+Check current plan approvals, approved spec, implementation steps, acceptance
+matrix, test and audit snapshots, verdict, finding dispositions, branch,
+base and working state.
 Show every missing, failed or stale requirement. Stop and route discrepancies
 per the guide. Require all blockers resolved and explicit developer agreement
 on nonblocking exceptions. Never close on uncertain evidence.
 
 Update the same `workflow/features/<id>.md` once with final results, follow-ups,
-merge method, closed state and next stage none. Check its item in
-`workflow/build-plan.md`, remove the active label, preserve its link and
-promote durable decisions into `workflow/project.md`. Report completion on
-the feature branch and pending landing until Git confirms integration. Avoid duplicate archives.
+original release behavior, reviewed base and merge method. Set closeout
+state to closed and next stage to none. Set Status to Completed. Derive
+merge status from Git when reading it. Report pending merge until verified.
+Check its item in `workflow/build-plan.md`, remove the active label, keep the link and
+record lasting limitations or follow-ups in `workflow/project.md`. Use the
+planning skills for changed shared rules. Keep the approved build-plan version
+when only progress changed.
+
+## Improvements and current behavior
+
+Prepare Current behavior for the release. For a standalone feature without
+an Improves relationship, skip the parent edits. For improvements compare
+the checklist with the child's backlink, the direct parent's release and
+the relevant code. Resolve missing, inconsistent or cyclic links before
+closeout. Prepare these updates for review:
+
+- Describe the integrated behavior in the new record. Link the child back to
+  the direct parent. Add one relative child link under Direct improvements in
+  that parent. Append one dated decision there explaining what this ID changed
+  and which part of an earlier rule it supersedes.
+- Walk further ancestors and affected records. Correct obsolete Current
+  behavior summaries. Keep links direct and preserve sibling links. Keep
+  prior approved designs, original completion and release evidence intact.
+  Implementation and replacement tests belong to the new feature.
+
+With tracked records include these edits in the reviewed work commit and
+landing. Verify integrated behavior against the recorded landing tree. Treat the branch's summary as proposed until integration. With local
+records store proposed edits and expected prior contents in the child's
+Completion section before landing. After verifying landing, apply missing
+edits once, verify both link directions and record the result locally.
+On retry compare actual summaries, links and decision IDs with the proposal.
+Skip applied parts, pause on competing edits and finish any missing updates
+before cleanup. Verify links and summaries against the landed version for
+both visibility modes. Never mark an unmerged improvement as current.
 
 ## Commit, land and verify
 
@@ -46,7 +78,7 @@ the feature branch and pending landing until Git confirms integration. Avoid dup
    `git commit --only -- <reviewed-paths>` includes working copies of those paths.
    Check the full working copies first, including any unstaged hunks. If partial
    staging is needed, obtain a safe isolated index or pause. Create the final
-   work commit and verify its parent (last checkpoint or base), tree and paths.
+   work commit and verify its parent (last reviewed tip or base), tree and paths.
    Report its ID.
 2. Show the exact local default branch, original base, reviewed work tip and
    proposed merge method. For squash show the new message. For preserve show
@@ -64,7 +96,7 @@ the feature branch and pending landing until Git confirms integration. Avoid dup
      or create a merge commit when fast-forward fails.
 
    Verify the landing tree matches the reviewed tree. Report work and landing
-   IDs and actual status before cleanup.
+   IDs and actual status. Finish the local updates above before cleanup.
 3. Request independent approval for local branch cleanup after proof. Recheck
    the exact branch tip before deletion. If safe deletion refuses a squashed
    branch, explain and ask before force deletion. Ask separately before any

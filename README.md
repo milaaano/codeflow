@@ -1,9 +1,9 @@
 # Codeflow
 
-A repository-local development workflow for Codex and Claude Code. Write a
-project plan in your own words, review a technical checklist in implementation
-order, then choose who writes each feature or step. A new session can resume
-from the same Markdown records.
+Codeflow is a repository-local development workflow for Codex and Claude Code.
+Draft the product plan, architecture and build order in your own words. Review
+each with your agent, then design and deliver one feature at a time. The
+Markdown records let you pick up where you stopped in a new session.
 
 ## Install from a local archive
 
@@ -53,27 +53,61 @@ the workflow needs no Codeflow process or registry connection.
 
 1. Run `onboard` in the project folder. Review the path, choose your working
    rules and approve the proposed setup edits. You can plan before initializing Git.
-2. Write **`workflow/project-plan.md`** yourself. Describe the problem, who
-   has it and what the first release should do. Use the prompts or your own
-   format. Codeflow reads this file and asks about gaps in chat.
-3. Run `$intent` or `/intent`. Review the proposed **`workflow/build-plan.md`**
-   or start it with your own bullets. Approve a technical checklist with stable
-   IDs and prerequisites in implementation order. For example, a short link
-   service might start with these features.
+2. Write **`workflow/project-plan.md`** and invoke `intent`. The agent explains
+   why each missing detail matters and asks one question at a time. Edit the
+   plan yourself and approve the release scope when it reflects your intent.
+3. Sketch **`workflow/architecture.md`**. Invoke `design project` to discuss
+   boundaries, data ownership, interfaces and trade-offs. Approve the agreed
+   design before ordering the work.
+4. Draft **`workflow/build-plan.md`**. Plain bullets are enough. Invoke
+   `plan build` to review coverage, dependencies and order. A reviewed list
+   for a short link service might start like this.
 
    ```md
    - [ ] 01-create-link — Validate a URL, save it and return a short code.
-   - [ ] 02-redirect — Look up a code and redirect the visitor. Depends on 01-create-link.
+   - [ ] 02-redirect — Resolve a code. Depends on 01-create-link.
    ```
 
-4. Use `design project` for shared decisions when needed. Run `design feature`
-   to select the next ready item or supply an ID. Approved design marks the
-   item active and links its spec. `complete` checks it off. Use `workflow-status`
-   to see progress and whether completed changes have landed.
+5. Invoke `feature 01-create-link`. Discuss the intended behavior and approve
+   the design and acceptance criteria. Continue with `build`, `test`, `audit`
+   and `complete`. Run `workflow-status` at any time for a read-only summary.
 
-`workflow/project.md` stores settings, engineering findings and decisions.
-The build plan keeps the feature order. Details of each implementation step,
-test and review live in `workflow/features/<id>.md`.
+### Approved versions
+
+`workflow/project.md` holds settings, engineering facts and the status of each
+plan. Each completed plan you approve gets one dated entry in
+`workflow/history.md` with its version, changes, rationale and a way to
+retrieve the exact text. Drafts, open questions and checklist progress stay
+out of this timeline. A change that affects another plan creates a review
+reminder beside that plan.
+
+With shared files, review a separate commit proposal at each approval.
+Find an approved copy in the commit introducing its history heading. For
+local files or deferred Git, follow the snapshot link, for example
+`workflow/history/architecture-v2.md`. If you defer a shared commit,
+Codeflow keeps the approved version so you can resume without duplicating
+its entry.
+
+### What happens when you revisit a feature?
+
+| State | First action of `feature <id>` |
+| --- | --- |
+| Planned | Check prerequisites and ask what the feature should do. |
+| In progress | Show the design and last step. Offer to resume or revise. |
+| Complete, merge pending | Identify the unfinished operation and suggest `complete`. |
+| Completed and merged | Describe current behavior and ask what you want to improve. |
+
+Each feature has one `workflow/features/<id>.md`. Read the top for status,
+next action and current behavior. The rest preserves design revisions, ordered
+steps, decision history, test results, audit findings and the original release.
+
+An improvement gets a fresh ID. For example, `04-anonymous-links` and
+`07-custom-codes` both improve `01-create-link`. A later change to anonymous
+expiry improves `04` directly. Use `Improves 04-anonymous-links.` in its row.
+The improvement links to its parent, and each parent lists its direct
+improvements. When expiry changes, update the summaries in both `01` and
+`04` while keeping the original release evidence. Dependencies still use
+`Depends on`.
 
 ### What onboarding asks
 
@@ -122,7 +156,8 @@ The workflow license, attribution and version are included under `workflow/`.
   code even in preview. Review the proposed additions and use
   `--merge-instructions` to authorize appending them to existing entry files.
   Existing guidance is retained. An already included block is skipped.
-- Repeating init skips identical assets and preserves both plans and project context.
+- Repeating init skips identical assets and preserves all three plans,
+  planning history and project context.
   Feature history, prototypes and unrelated files stay untouched. For other
   managed differences, init stops before writing. Install into a separate empty
   directory, compare the reported paths and reconcile them manually.
@@ -133,13 +168,14 @@ The workflow license, attribution and version are included under `workflow/`.
 
 ## Commands
 
-| Codex | Claude Code | Hand-off |
+| Codex | Claude Code | Purpose |
 | --- | --- | --- |
 | `$onboard` | `/onboard` | Choose setup preferences and review the scaffold and instructions. |
-| `$intent` | `/intent` | Turn your project plan into a reviewed build plan. |
-| `$adopt` | `/adopt` | Inventory shipped behavior and review the remaining build plan. |
+| `$intent` | `/intent` | Clarify and approve product scope. |
+| `$adopt` | `/adopt` | Verify existing capabilities and identify the next planning stage. |
 | `$design project` | `/design project` | Record shared architectural contracts and reasons. |
-| `$design feature 01-search` | `/design feature 01-search` | Approve one spec, branch, steps and acceptance criteria. |
+| `$plan build` | `/plan build` | Agree on feature order, prerequisites and IDs. |
+| `$feature 01-search` | `/feature 01-search` | Check status and design, resume or improve a feature. |
 | `$build` | `/build` | Choose self or delegate per feature or step and implement on its branch. |
 | `$test` | `/test` | Author tests, run them and record observed outcomes by criterion. |
 | `$audit` | `/audit` | Inspect the actual change, report blockers and recheck fixes. |
@@ -148,18 +184,21 @@ The workflow license, attribution and version are included under `workflow/`.
 | `$prototype` | `/prototype` | Create disposable mockups under `prototypes/` from your direction. |
 | `$workflow-status` | `/workflow-status` | Read progress, Git state, missing evidence and the next action. |
 
-`design` has two modes within one skill. Invoke each stage separately.
-There is one active feature per checkout.
+Invoke each stage separately. Work on one active feature per checkout.
 
 ```text
-onboard → write project plan → intent → review build plan
-                                             ↓
-design project (when needed) ←────────── approval
-  ↓
-design feature → build → test → audit → complete
-                 ↑       │      │
-                 └───────┴──────┘ fixes, then retest and re-review
+onboard → intent → design project → plan build
+                                         ↓
+                                  feature <id> → build → test → audit → complete
 ```
+
+For an existing application, start with `adopt`. It inventories shipped
+behavior and suggests the first planning stage that still needs review.
+When updating an older installation, compare the managed files with a fresh
+install and reconcile conflicts before using the new commands. Keep the
+project's plans, feature files and original approval evidence. Review the
+proposed transfer of older design decisions from `project.md` to
+`architecture.md`. Confirm any version whose approval cannot be verified.
 
 On a fresh scaffold with no commits, `onboard` offers a local first commit
 of reviewed application files. You can decline and still review the setup diff.
@@ -168,11 +207,11 @@ section of `workflow/project.md` and updates agent guidance after approval.
 It can replace a verified, unchanged copy of Codeflow's README with a short
 project introduction. Setup edits stay uncommitted for review before `intent`.
 
-For example, propose how retries should behave in `$design feature 02-retry`.
+For example, propose how retries should behave in `$feature 02-retry`.
 After approving the spec, invoke `$build` and choose **self** for storage and
 **delegate** for the handler. `build` hands you the storage step and waits.
 Resume `build` after your edits. Both paths use the same
-`workflow/features/02-retry.md`. An important new contract reopens `design`.
+`workflow/features/02-retry.md`. An important new contract reopens `design project`.
 
 ### Testing and evidence
 

@@ -1,4 +1,5 @@
 """Rehearse the documented Git operations. No model or real worktree involved."""
+import hashlib
 import shutil
 import subprocess
 import sys
@@ -33,6 +34,93 @@ class CloseoutTests(unittest.TestCase):
                              "- [ ] 02-negative — Reject negative prices.\n")
         self.git("add", "basket.py", "AGENTS.md", ".agents", "workflow")
         self.git("commit", "-qm", "chore: fixture baseline")
+
+    def test_recover_each_plan_from_its_approval_commit(self):
+        workflow = self.repo / "workflow"
+        history = workflow / "history.md"
+        project = workflow / "project.md"
+        before = self.git("rev-parse", "HEAD")
+        copies = {}
+        for entry, (name, version, content) in enumerate([
+            ("project-plan", 1, "Reject empty baskets."),
+            ("architecture", 1, "Use integer cents."),
+            ("build-plan", 1, self.plan.read_text()),
+            ("architecture", 2, "Use integer cents and validate currency."),
+        ], start=1):
+            document = workflow / f"{name}.md"
+            document.write_text(content)
+            heading = f"## H-{entry:03}"
+            copies[heading] = (document, document.read_bytes())
+            checksum = hashlib.sha256(document.read_bytes()).hexdigest()
+            with history.open("a") as log:
+                log.write(f"\n{heading}\n\n{name} v{version}\n{checksum}\nGit: workflow/{name}.md\n")
+            rows = project.read_text().splitlines()
+            for index, row in enumerate(rows):
+                if f"]({name}.md)" in row:
+                    link = f"[v{version}](history.md#h-{entry:03})"
+                    rows[index] = row.split(" | ")[0] + f" | {link} | Approved | — |"
+            project.write_text("\n".join(rows) + "\n")
+            self.git("add", "--", document, history, project)
+            self.git("commit", "-qm", f"docs: approve {name} v{version}")
+
+        self.plan.write_text(self.plan.read_text().replace("[ ] 01-empty", "[x] 01-empty"))
+        self.git("commit", "-qm", "feat: complete empty check", "--only", "--", self.plan)
+        self.assertEqual(self.git("rev-list", "--count", before + "..HEAD", "--", history), "4")
+        for heading, (document, expected) in copies.items():
+            commit = self.git("log", "--format=%H", "-G", f"^{heading}$", "--", history)
+            self.assertEqual(len(commit.splitlines()), 1)
+            path = document.relative_to(self.repo)
+            recovered = subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=self.repo)
+            self.assertEqual(recovered, expected)
+            self.assertIn(hashlib.sha256(recovered).hexdigest(), self.git("show", f"{commit}:workflow/history.md"))
+
+    def test_direct_improvements_preserve_original_landing(self):
+        features = self.repo / "workflow/features"
+        features.mkdir()
+        original = features / "01-create-link.md"
+        first = features / "04-anonymous-links.md"
+        sibling = features / "07-custom-codes.md"
+        child = features / "08-anonymous-expiry.md"
+        release = "## Completion\nSigned-in users only.\n- Closeout state: closed\n"
+        original.write_text("## Current behavior\nSign in.\n" + release)
+        self.git("add", "--", original)
+        self.git("commit", "-qm", "feat: create links")
+        first_release = self.git("rev-parse", "HEAD")
+
+        for improvement, parent, method in [
+            (first, original, "--squash"),
+            (sibling, original, "--ff-only"),
+            (child, first, "--squash"),
+        ]:
+            branch = f"feature/{improvement.stem}"
+            self.git("switch", "-qc", branch)
+            improvement.write_text(f"Improves [{parent.stem}]({parent.name})\n")
+            link = f"[{improvement.stem}]({improvement.name})"
+            with parent.open("a") as record:
+                record.write(f"\n{link}\n")
+            if improvement == first:
+                original.write_text(original.read_text().replace("Sign in.", "Anonymous expiry 30 days."))
+            if improvement == child:
+                original.write_text(original.read_text().replace("30 days", "1, 7 or 30 days"))
+            self.git("add", "--", features)
+            self.git("commit", "-qm", f"feat: {improvement.stem}")
+            tip = self.git("rev-parse", "HEAD")
+            self.git("switch", "-q", "main")
+            self.assertNotIn(link, parent.read_text())
+            self.git("merge", method, tip)
+            if method == "--squash":
+                self.git("commit", "-qm", f"feat: {improvement.stem}")
+            self.assertEqual(self.git("rev-parse", "HEAD^{tree}"), self.git("rev-parse", tip + "^{tree}"))
+            self.assertEqual(parent.read_text().count(link), 1)
+            self.assertIn(f"]({parent.name})", improvement.read_text())
+
+        self.assertNotIn(child.name, original.read_text())
+        self.assertIn(sibling.name, original.read_text())
+        self.assertIn(first.name, original.read_text())
+        self.assertIn("1, 7 or 30 days", original.read_text())
+        self.assertIn(release, original.read_text())
+        landing = self.git("log", "--format=%H", "-G", "^- Closeout state: closed$", "--", original)
+        self.assertEqual(landing, first_release)
 
     def test_mixed_checkpoint_excludes_developer_work(self):
         self.git("switch", "-qc", "feature/01-empty")

@@ -1,54 +1,34 @@
 ---
 name: design
-description: Discuss and approve shared architecture or one feature from the build plan.
+description: Review a developer's architecture draft and agree on shared system decisions.
 ---
 
-# design
+# design project
 
-Invoke `{{prefix}}design project` or `{{prefix}}design feature [id]` explicitly. Follow
-`workflow/guide.md` and read `workflow/project.md`, `workflow/project-plan.md`
-and `workflow/build-plan.md` first.
+Invoke `{{prefix}}design project` explicitly. For an old feature invocation,
+point to `{{prefix}}feature <id>` and stop. Follow `workflow/guide.md` and
+read `workflow/project.md`, the approved `workflow/project-plan.md` and
+`workflow/architecture.md`. Resolve outstanding product scope in `{{prefix}}intent`.
+For older projects offer to bring forward the developer's existing decisions.
+If only worksheet prompts exist, ask for their initial design in the file
+and wait. A short outline is sufficient for a small project.
 
-## Peer review
+## Discuss the design
 
-Require an approved project and an explicit mode. Read the relevant code and
-records. If the developer has not proposed the next material decision, ask for
-their initial approach and stop before proposing your own. Do not ask again for
-an answer already supplied. After their proposal, lead with your engineering
-judgment. Explain what holds up, a concrete failure or trade-off, and any stronger
-alternative. Invite rebuttal and wait. Repeat only for decisions that matter.
-Separate unresolved questions from agreed constraints. Show the resulting draft
-and wait for explicit approval of this revision before writing it.
+Trace a representative user action across components. Discuss relevant
+boundaries, data ownership, interfaces, failure cases, technologies, deployment
+and constraints. Use actual project evidence. Ask for the developer's approach
+first wherever it is missing. Address one consequential decision at a time.
+Explain what works and the strongest concrete drawback. Defend an alternative
+when warranted. Invite a challenge and wait. Reuse settled choices.
 
-## Project mode
+## Approve the architecture
 
-Discuss boundaries shared across features, data ownership, interfaces, technology,
-deployment and engineering conventions only where relevant. Trace choices to
-build plan needs. Record approved architecture with decision IDs, rationale and
-affected contracts in `workflow/project.md`. Flag invalidated feature evidence and return
-affected work to `design`. Do not activate a new feature. Suggest `design feature`.
-
-## Feature mode
-
-Resolve one stable ID in the build plan. With no ID, resume the active feature
-or propose the first unchecked item whose dependencies are satisfied. Check
-the developer's requirements, dependencies, existing behavior, pending
-landing and any other active work. Reject ambiguous or competing selections.
-Read its existing record if present. If a new project-wide decision is necessary,
-pause for `{{prefix}}design project` and resume this same ID afterward.
-
-Draft behavior, exclusions, interfaces, failure cases, approved prototype links,
-files, small ordered steps and acceptance IDs. Give each criterion a setup,
-observable outcome, required flag and applicable test modes. Check for missing
-edge cases, contradictory requirements, redundant work and guesses a builder
-would need to make. Record a new `feature/<id>` or agreed feature branch
-from the saved default branch. Verify the base ref and commit when available.
-For deferred Git or an unborn branch, mark the base commit pending. Explain
-that `build` needs a verified repository and approved starting commit.
-
-On approval, create `workflow/features/<id>.md` from
-`workflow/templates/feature.md` or update the same record without losing history.
-Record the approved revision and rationale, invalidate affected stale results,
-mark only that unchecked item `active` in `workflow/build-plan.md` with a relative
-link to the feature record, and set next stage `build`. Check
-that exactly one ID is active and recommend `{{prefix}}build`. No implementation.
+Show the proposed design, reasons, alternatives and affected contracts. Use
+the guide's approval and save procedure for `workflow/architecture.md`.
+Record this version in `workflow/history.md`. Preserve existing decision IDs
+and rationale. Flag affected work, evidence or dependencies for review in
+`workflow/project.md`. A first design needs only the approved product plan.
+Invite the developer to draft `workflow/build-plan.md`, then suggest
+`{{prefix}}plan build`. For revisions return to the interrupted feature when
+its plans are current. Stop.

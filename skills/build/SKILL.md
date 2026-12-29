@@ -12,8 +12,8 @@ Invoke `{{prefix}}build` explicitly. Follow `workflow/guide.md` and read
 
 Resolve the sole active item in `workflow/build-plan.md` and its `build`
 record in `workflow/features/<id>.md`. Verify spec approval, dependencies,
-branch name and Git agreement. Verify the repository root and saved default
-branch against Git, even after successful onboarding. If deferred, check whether
+current plan approvals, branch name and Git agreement. Verify the repository
+root and saved default branch against Git. If deferred, check whether
 Git has since been initialized. If still absent, show the exact path and branch
 and validate the literal name. Obtain fresh approval before initializing Git
 with that branch. Recheck the folder immediately before initialization. Pause
@@ -52,7 +52,12 @@ missing baseline. Never reset a branch. Verify the current ref and owners.
   record observations. Preserve developer edits. Leave new test suites to `test`.
 - Mixed: proceed in dependency order, pausing at each outstanding self step.
   Update progress, remaining work and blockers in the same record. Never expand
-  into another feature. Send new material decisions back to `design`.
+  into another feature.
+
+For every owner record approved implementation decisions in Decision history.
+Send feature design changes to `{{prefix}}feature <id>`, shared contracts
+to `{{prefix}}design project` and order changes to `{{prefix}}plan build`.
+Record the return ID and affected checks in Status and next step.
 
 ## Review and checkpoints
 
@@ -76,6 +81,6 @@ rules to isolate approved changes. If isolation is uncertain, pause. Record
 the answer and any verified commit ID against the step. Recheck history on
 resume to avoid duplicate offers or commits. Keep the original feature base.
 
-Keep next stage `build` until every step has a verifiable handoff and required
-reviews are complete. Summarize the actual diff from the base, branch, owners,
+Update Status and next step at each pause. Keep next stage `build` until all
+steps and required reviews are verified. Summarize the actual diff from the base, branch, owners,
 completed steps and checks. Set next stage `test` and suggest `{{prefix}}test`.

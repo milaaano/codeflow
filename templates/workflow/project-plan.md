@@ -2,7 +2,8 @@
 
 Write this in your own words. Start with the problem, users and first release.
 Leave open decisions blank. When ready, run `$intent` in Codex or `/intent` in
-Claude Code to review the [build plan](build-plan.md).
+Claude Code to discuss the first release. After approval, draft your
+[architecture](architecture.md).
 
 ## Problem
 

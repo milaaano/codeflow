@@ -30,7 +30,9 @@ proposed remedy and disposition. Critical or high impact and broken requirements
 block. Explain lesser impact. Keep unresolved IDs open across revisions. Recheck
 the original trigger, fix and regression coverage before marking resolved.
 
-Report highest impact first. Route material choices to `design`, code repairs to
-`build` and missing tests to `test`. Specify what to repeat. Record explicit acceptance
+Update Tests and audit and Status and next step. Report highest impact first.
+Route feature decisions to `{{prefix}}feature <id>` and shared design to
+`{{prefix}}design project`. Preserve the ID and invalidate affected checks.
+Send repairs to `build` and missing checks to `test`. Specify what to repeat. Record explicit acceptance
 of any deferred nonblocking risk. Once blockers are resolved and coverage remains
 current, set next stage `complete` and suggest `{{prefix}}complete`. No commits.

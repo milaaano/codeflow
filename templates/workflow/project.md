@@ -1,11 +1,20 @@
 # Project context
 
-Read the [project plan](project-plan.md) for the developer's requirements
-and the [build plan](build-plan.md) for feature order and progress.
+Origin: pending
 
-State: uninitialized
-Origin: intent or adopt
-Approval: pending
+## Planning status
+
+| Document | Last approved | Status | Review needed |
+| --- | --- | --- | --- |
+| [Project plan](project-plan.md) | — | Draft | — |
+| [Architecture](architecture.md) | — | Draft | — |
+| [Build plan](build-plan.md) | — | Draft | — |
+
+Link each approved version to its [history entry](history.md). Compare the
+working document with that version before relying on this table. Keep reminders
+and any unfinished saves here.
+
+Pending saves: none
 
 ## Workflow preferences
 
@@ -21,11 +30,6 @@ Approval: pending
 ## Existing capabilities
 
 | Capability | Code or check | Observed behavior | Uncertainty or gap |
-| --- | --- | --- | --- |
-
-## Architecture and decisions
-
-| ID | Contract and affected boundaries | Rationale and trade-offs | Approval or superseded by |
 | --- | --- | --- | --- |
 
 ## Engineering

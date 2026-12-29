@@ -1,47 +1,33 @@
 ---
 name: intent
-description: Turn the developer's project plan into a reviewed technical checklist in implementation order.
+description: Clarify the developer's product plan and record approval of the first release or a revision.
 ---
 
 # intent
 
 Invoke `{{prefix}}intent` explicitly. Follow `workflow/guide.md` and read
-`workflow/project.md`, `workflow/project-plan.md` and `workflow/build-plan.md`.
+`workflow/project.md` and `workflow/project-plan.md`. For an unassessed
+established application suggest `{{prefix}}adopt` and stop.
 
-## Read the developer's plan
+## Clarify scope
 
-Keep the project plan in the developer's own words. Never author or edit it.
-If it contains only prompts, ask the developer to describe the problem, users
-and first release in that file. Offer focused questions in chat and wait.
-Use their existing format. Ignore template prompts and examples. Optional
-unknowns can stay open. If this is an unassessed shipped app, suggest
-`{{prefix}}adopt` and stop.
+Only the developer writes this document. Respect their format and linked
+requirements. If blank or only prompts, ask them to draft the problem, users
+and first release in the file and wait. Reuse answers already present.
 
-Identify the smallest useful scope, user outcomes, constraints and exclusions.
-Ask about one material ambiguity at a time. Give concrete counterexamples for
-contradictions. Leave architecture choices for `design project`.
+Identify user outcomes, constraints, exclusions and the smallest useful
+release. For each material gap or contradiction, first explain in one sentence
+why it matters, then ask one focused question and wait. For example, “Account
+requirements affect who can try the product. Who can create a link?” Let the
+developer update the document. Re-read it to verify agreed points. Leave
+system design and implementation order for the following stages.
 
-## Review the build plan
+## Approve the product plan
 
-If the list is empty, propose a technical checklist from the project plan.
-Otherwise review the developer's order and wording, including plain bullets.
-Map each requirement to a feature or an explicit deferral. Show missing scope,
-duplicates, dependency cycles and conflicts with completed or active work.
-Resolve these with the developer before recording changes.
-
-Use the guide's build plan format. Put prerequisites first, explain the proposed
-order and identify the first ready feature. Each item should describe a small
-testable behavior and the technical change that delivers it. Defer step-level
-implementation to feature design. Preserve existing IDs, links and evidence.
-
-## Agree and hand off
-
-Show the proposed diff and wait for explicit approval. Update the checklist
-in `workflow/build-plan.md` and approval, origin and state in `workflow/project.md`.
-Preserve reviewed settings and engineering findings. Recheck IDs and dependency
-order. Use the saved branch and merge policy. With verified Git, offer the
-guide's planning baseline once, optionally after architecture. With deferred
-or pending Git, report the outstanding setup and continue planning. Allow
-design before the baseline. Leave application files untouched. Suggest
-`{{prefix}}design project` or `{{prefix}}design feature <id>` for the first ready item
-when shared decisions are settled. Stop.
+Follow Checking approval and Saving an approved plan in the guide. Review the
+final developer-written text and exclusions. Record approval of this document
+alone in `workflow/project.md` and `workflow/history.md`. Preserve origin
+`adopt` if present, otherwise use `intent`. Identify any affected architecture,
+features and build order. For the first release invite the developer to draft
+`workflow/architecture.md` and suggest `{{prefix}}design project`. For revisions
+suggest the first affected stage or return to the interrupted feature. Stop.
